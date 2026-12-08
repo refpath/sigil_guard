@@ -63,7 +63,7 @@ defmodule SigilGuard.MixProject do
       {:doctest_formatter, "~> 0.4", only: [:dev, :test], runtime: false},
       {:excoveralls, "~> 0.18", only: :test},
       {:bypass, "~> 2.1", only: :test},
-      {:muex, "~> 0.11.3", only: [:dev, :test], runtime: false},
+      {:muex, "~> 0.13.1", only: [:dev, :test], runtime: false},
       {:stream_data, "~> 1.4", only: :test},
       {:benchee, "~> 1.3", only: :dev, runtime: false},
       {:benchee_markdown, "~> 0.3", only: :dev, runtime: false},
