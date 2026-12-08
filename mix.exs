@@ -307,6 +307,8 @@ defmodule SigilGuard.MixProject do
 
   defp aliases do
     [
+      "deps.get": ["deps.get", &patch_quality_tools/1],
+      "deps.update": ["deps.update", &patch_quality_tools/1],
       setup: ["deps.get", "deps.compile"],
       lint: ["format --check-formatted", "credo --strict", "dialyzer"],
       "test.cover": ["coveralls"],
@@ -328,5 +330,37 @@ defmodule SigilGuard.MixProject do
       "bench.corpus": ["run bench/corpus.exs"],
       release: ["git_ops.release"]
     ]
+  end
+
+  defp patch_quality_tools(_) do
+    patched =
+      for patch <- Path.wildcard(Path.join(__DIR__, "bin/dependency-patches/*.patch")),
+          dependency = Path.basename(patch, ".patch"),
+          path = Path.join(Mix.Project.deps_path(), dependency),
+          File.dir?(path) and apply_quality_patch(patch, path),
+          do: dependency
+
+    if patched != [], do: Mix.Task.run("deps.clean", ["--build" | patched])
+  end
+
+  defp apply_quality_patch(patch, path) do
+    args = ["--fuzz=0", "-p1", "-i", patch]
+    opts = [cd: path, stderr_to_stdout: true]
+
+    case System.cmd("patch", ["--dry-run", "--reverse", "--force" | args], opts) do
+      {_, 0} ->
+        false
+
+      _ ->
+        forward = ["--forward", "--batch" | args]
+
+        with {_, 0} <- System.cmd("patch", ["--dry-run" | forward], opts),
+             {_, 0} <- System.cmd("patch", forward, opts) do
+          Mix.shell().info("Applied #{Path.basename(patch)}")
+          true
+        else
+          {output, _} -> Mix.raise("Could not apply #{Path.basename(patch)}\n#{output}")
+        end
+    end
   end
 end

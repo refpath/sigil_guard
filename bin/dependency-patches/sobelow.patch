@@ -1,0 +1,13 @@
+Parse generated lockfiles without source-format diagnostics, as Mix.Dep.Lock does.
+
+--- a/lib/sobelow/vuln.ex
++++ b/lib/sobelow/vuln.ex
+@@ -65,7 +65,7 @@
+     with {:ok, {:%{}, _, entries}} <-
+            Sobelow.Scan.fetch({:lockfile, Path.expand(lockfile)}, fn ->
+              with {:ok, source} <- Sobelow.Scan.source(lockfile),
+-                  do: Code.string_to_quoted(source)
++                  do: Code.string_to_quoted(source, emit_warnings: false)
+            end),
+          {^package, {:{}, _, [:hex, hex_package, version | _]}} <-
+            List.keyfind(entries, package, 0),

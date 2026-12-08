@@ -1,0 +1,13 @@
+Backport from https://github.com/ninenines/ranch/blob/2.5.0/src/ranch_conns_sup.erl
+
+--- a/src/ranch_conns_sup.erl
++++ b/src/ranch_conns_sup.erl
+@@ -80,2 +80,6 @@
+-	catch erlang:send(SupPid, {?MODULE, active_connections, self(), Tag},
+-		[noconnect]),
++	Msg = {?MODULE, active_connections, self(), Tag},
++	try erlang:send(SupPid, Msg, [noconnect]) of
++		_ -> ok
++	catch _:_ ->
++		ok
++	end,

@@ -1,0 +1,33 @@
+Resolve Elixir 1.20 diagnostics while keeping the debug setting compile-time.
+
+--- a/lib/bypass.ex
++++ b/lib/bypass.ex
+@@ -13,7 +13,6 @@
+   @type t :: %__MODULE__{pid: pid, port: non_neg_integer}
+
+   import Bypass.Utils
+-  require Logger
+
+   @doc """
+   Starts an Elixir process running a minimal Plug app. The process is a HTTP
+--- a/lib/bypass/utils.ex
++++ b/lib/bypass/utils.ex
+@@ -3,15 +3,13 @@
+
+   Application.load(:bypass)
+
+-  if Application.get_env(:bypass, :enable_debug_log, false) do
+-    defmacro debug_log(msg) do
++  defmacro debug_log(msg) do
++    if Application.get_env(:bypass, :enable_debug_log, false) do
+       quote bind_quoted: [msg: msg] do
+         require Logger
+         Logger.debug(["[bypass] ", msg])
+       end
+-    end
+-  else
+-    defmacro debug_log(_msg) do
++    else
+       :ok
+     end
+   end
