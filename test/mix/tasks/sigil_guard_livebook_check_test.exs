@@ -37,9 +37,30 @@ defmodule Mix.Tasks.SigilGuard.LivebookCheckTest do
   end
 
   describe "check/2" do
-    test "validates selected notebooks" do
+    test "reports when no notebooks are found" do
+      assert {:error, ["No Livebooks found in notebooks/"]} =
+               LivebookCheck.check([], root: fixture_root(%{}))
+    end
+
+    test "reports each notebook with no Elixir code" do
       root =
         fixture_root(%{
+          "notebooks/empty.livemd" => livebook(["  "]),
+          "notebooks/prose.livemd" => "# Just prose\n\n```text\nexample\n```\n"
+        })
+
+      assert {:error,
+              [
+                "notebooks/empty.livemd has no Elixir code",
+                "notebooks/prose.livemd has no Elixir code"
+              ]} =
+               LivebookCheck.check([], root: root)
+    end
+
+    test "validates only the selected notebooks" do
+      root =
+        fixture_root(%{
+          "notebooks/unselected.livemd" => livebook(["raise :unexpected"]),
           "notebooks/clean.livemd" => livebook(["message = \"ok\"", "\"ok\" = message"])
         })
 
@@ -83,6 +104,25 @@ defmodule Mix.Tasks.SigilGuard.LivebookCheckTest do
     end
   end
 
+  test "the spec and tutorial index list every notebook in the checkout" do
+    notebooks =
+      "notebooks/*.livemd"
+      |> Path.wildcard()
+      |> Enum.map(&Path.basename/1)
+      |> Enum.sort()
+
+    assert notebooks != []
+
+    index = File.read!("notebooks/tutorials.md")
+    spec = File.read!("docs/specs/SP.14-ecosystem-integrations-and-interoperability.md")
+
+    links = Regex.scan(~r/\(([\w-]+\.livemd)\)/, index, capture: :all_but_first)
+    rows = Regex.scan(~r/^\| `notebooks\/([\w-]+\.livemd)` \|/m, spec, capture: :all_but_first)
+
+    assert MapSet.new(links, &hd/1) == MapSet.new(notebooks)
+    assert Enum.sort(List.flatten(rows)) == notebooks
+  end
+
   test "extracts only elixir cells" do
     markdown = """
     # Example
@@ -117,17 +157,8 @@ defmodule Mix.Tasks.SigilGuard.LivebookCheckTest do
   end
 
   defp fixture_root(files) do
-    root =
-      Path.join(System.tmp_dir!(), "sigil_livebook_check_#{System.unique_integer([:positive])}")
-
-    File.rm_rf!(root)
-
-    Enum.each(files, fn {relative, body} ->
-      path = Path.join(root, relative)
-      File.mkdir_p!(Path.dirname(path))
-      File.write!(path, body)
-    end)
-
+    root = SigilGuard.CaseFixtures.Tmp.fixture_root(files)
+    on_exit(fn -> File.rm_rf!(root) end)
     root
   end
 end

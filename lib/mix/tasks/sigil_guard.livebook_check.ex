@@ -8,7 +8,8 @@ defmodule Mix.Tasks.SigilGuard.LivebookCheck do
       mix sigil_guard.livebook_check
       mix sigil_guard.livebook_check notebooks/quick-start.livemd
 
-  With no arguments, all `notebooks/*.livemd` files are validated.
+  With no arguments, the task checks all `notebooks/*.livemd` files. It fails
+  if no notebooks are found or a selected notebook has no Elixir code.
   """
 
   use Mix.Task
@@ -39,6 +40,7 @@ defmodule Mix.Tasks.SigilGuard.LivebookCheck do
   Passing an empty path list validates every `notebooks/*.livemd` file under
   `:root`. Each notebook is converted into a temporary `.exs` file beside the
   notebook so `__DIR__` keeps the same value as it has in Livebook.
+  An empty selection or a notebook without Elixir code returns `{:error, failures}`.
   """
   @spec check([String.t()], check_opts()) :: check_result()
   def check(paths \\ [], opts \\ []) when is_list(paths) and is_list(opts) do
@@ -54,13 +56,13 @@ defmodule Mix.Tasks.SigilGuard.LivebookCheck do
   end
 
   defp check_failures(root, paths, env) do
-    root
-    |> selected_notebooks(paths)
-    |> Enum.map(&run_notebook(&1, root, env))
-    |> Enum.flat_map(fn
-      :ok -> []
-      {:error, failure} -> [failure]
-    end)
+    case selected_notebooks(root, paths) do
+      [] ->
+        ["No Livebooks found in notebooks/"]
+
+      notebooks ->
+        for path <- notebooks, {:error, failure} <- [run_notebook(path, root, env)], do: failure
+    end
   end
 
   @doc """
@@ -97,7 +99,16 @@ defmodule Mix.Tasks.SigilGuard.LivebookCheck do
   end
 
   defp run_notebook(path, root, env) do
-    script = script_for(path)
+    cells = elixir_cells(File.read!(path))
+
+    if Enum.all?(cells, &(String.trim(&1) == "")) do
+      {:error, "#{Path.relative_to(path, root)} has no Elixir code"}
+    else
+      run_script(path, root, env, script_for(cells, path))
+    end
+  end
+
+  defp run_script(path, root, env, script) do
     script_path = temp_script_path(path)
 
     try do
@@ -115,10 +126,8 @@ defmodule Mix.Tasks.SigilGuard.LivebookCheck do
     end
   end
 
-  defp script_for(path) do
-    path
-    |> File.read!()
-    |> elixir_cells()
+  defp script_for(cells, path) do
+    cells
     |> Enum.with_index(1)
     |> Enum.map_join("\n\n", fn {cell, index} ->
       "# -- #{Path.basename(path)} cell #{index} --\n" <> cell

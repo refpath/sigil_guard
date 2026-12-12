@@ -212,7 +212,7 @@ guide under the same contract.
 
 ### Livebooks
 
-The conference-ready tutorial track ships under `notebooks/`. Every `.livemd`
+The tutorial track ships under `notebooks/`. Every `.livemd`
 has a Run in Livebook badge and the reader-facing `notebooks/tutorials.md`
 provides self-study, 45-minute talk, and 90-minute workshop paths.
 
@@ -229,6 +229,7 @@ provides self-study, 45-minute talk, and 90-minute workshop paths.
 | `notebooks/trust-bundles-identity-and-vault.livemd` | Offline bundle verification, pattern sections, cache/quarantine behavior, identity ordering, and the vault seam. |
 | `notebooks/agent-to-agent-trust.livemd` | Signed agent cards, capability and delegation binding, unknown-peer quarantine, and result rescanning. |
 | `notebooks/mcp-v2-and-apps.livemd` | MCP `2026-07-28`, MRTR structured binding, result shaping, and pinned MCP Apps resources. |
+| `notebooks/physical-effect-requests.livemd` | Binding records and outcome classification for physical-effect requests. |
 
 Each livebook MUST execute top-to-bottom via `Mix.install` with zero network
 access from a repository checkout. Local execution reuses the repository
@@ -236,7 +237,8 @@ configuration and lockfile; a Run in Livebook import falls back to the
 published `sigil_guard` Hex package. The M7 validation script,
 `mix sigil_guard.livebook_check`, runs the Elixir code cells of every notebook in a
 child `elixir` process with `HEX_OFFLINE=1` and `REBAR_OFFLINE=1` and fails on
-any error. It forces the AI notebook into its scripted mode. It does not block
+any error, an empty catalogue or a notebook without a nonblank Elixir cell.
+It forces the AI notebook into its scripted mode. It does not block
 other network access, so the zero-network rule is otherwise a review item.
 The AI notebook MUST default to a deterministic proposal replay and MUST keep
 the optional live provider call outside the security authority path. The
@@ -338,7 +340,7 @@ runtime errors. N/A rows are intentional.
       procedure, plus every Per-Target Acceptance row.
 - [x] `guides/cheatsheet.cheatmd` covers gate verdicts, policy grammar,
       attestation calls, and the confirmation flow.
-- [x] All eleven livebooks execute top-to-bottom offline in the validation
+- [x] All eleven M7 livebooks executed top-to-bottom offline in the validation
       run (`mix sigil_guard.livebook_check`).
 - [x] `SECURITY.md` contains supported versions, channel, SLO, and the SP.02
       runbook pointer.
@@ -365,7 +367,7 @@ items are maintainer-owned release handoff.
 | Metric | Target | Measurement |
 |--------|--------|-------------|
 | Hexdocs completeness | 100% docs, all guides render | `mix doctor` + `mix docs`. |
-| Livebook pass rate | 11/11 offline | M7 validation script. |
+| Livebook pass rate | All current notebooks | `mix sigil_guard.livebook_check` from the checkout. |
 | Tier 1 guide validity | 4/4 compile at pins | pinned-version records. |
 | OpenSSF badge | maintainer-owned release handoff | bestpractices.dev project page. |
 | Claim discipline | zero claims beyond R.06 | docs review against the control map. |
