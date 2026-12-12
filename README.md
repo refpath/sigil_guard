@@ -49,7 +49,7 @@ per-scenario timings and the environment where they were measured.
 
 ## Installation
 
-SigilGuard 1.0 requires Elixir 1.18 or later.
+SigilGuard requires Elixir 1.18 or later.
 
 ```elixir
 def deps do
@@ -109,25 +109,23 @@ confirmation flow, trust bundles, and audit chain build on this same decision.
 
 ## Livebook Tutorials
 
-The executable [Livebook tutorial track](notebooks/tutorials.md) starts with
-scanner and boundary fundamentals, puts an optional live ReqLLM proposal behind
-a host-owned tool callback, and continues through manifests, confirmations,
-attestations, MCP v2/Apps, streaming, trust bundles, agent-to-agent trust,
-portable audit evidence, and physical-effect requests.
+Start with the [Quick Start notebook](notebooks/quick-start.livemd), or
+choose a self-study, talk or workshop route in the
+[tutorial index](notebooks/tutorials.md).
 
-Every chapter also runs without a provider or network connection. The AI
-chapter uses a deterministic adversarial replay by default, so the security
-result remains repeatable during a talk; a Livebook `OPENAI_API_KEY` secret
-enables the optional live proposal without giving the model authority to run
-the callback.
+From a checkout, fetch the locked dependencies once, then run all chapters
+or pass a notebook path to check one chapter.
 
 ```bash
-mix sigil_guard.livebook_check
+MIX_ENV=test mix deps.get --check-locked
+MIX_ENV=test mix sigil_guard.livebook_check
+MIX_ENV=test mix sigil_guard.livebook_check notebooks/quick-start.livemd
 ```
 
-For a live demonstration, start with [An AI Agent Under
-Attack](notebooks/ai-agent-under-attack.livemd). For self-study, follow the
-order in the tutorial catalog.
+The task runs each notebook in a separate Elixir process with Hex and Rebar
+offline. It forces the [AI chapter](notebooks/ai-agent-under-attack.livemd)
+to use scripted proposals. A badge import uses the published Hex package
+and may need network access for setup.
 
 ## Agent Trust Profile
 

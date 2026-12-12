@@ -20,6 +20,12 @@ a heavy run; remove only outputs created for that run. Guidance-only changes use
 existing metadata/reference checks and do not need bootstrap or compilation.
 Keep the configured security, mutation, coverage and release gates intact.
 
+For [tutorials](../../../notebooks/tutorials.md), compare the files in
+`notebooks/` with the index and the [SP.14 table](../../../docs/specs/SP.14-ecosystem-integrations-and-interoperability.md#livebooks).
+The [task tests](../../../test/mix/tasks/sigil_guard_livebook_check_test.exs)
+cover discovery and failure reporting. Record which notebooks actually ran
+and distinguish a local checkout, a standalone Hex import and a live provider.
+
 Run selected checks using available tools. Inspect failures, fix those caused by
 the change within scope, and rerun affected checks. Continue independent checks
 when one is blocked. Review the final diff for unrelated edits and artifacts.

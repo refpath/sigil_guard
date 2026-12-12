@@ -1,18 +1,8 @@
 # SigilGuard Livebook Tutorials
 
-These notebooks teach SigilGuard as a security boundary. The running example is
-an Elixir agent that reads useful but untrusted content, proposes tool calls,
-and occasionally tries to move data somewhere it should not. We start with one
-deterministic decision and finish with signed, portable evidence for the
-complete tool and agent lifecycle.
-
-Every chapter is executable. Most code cells match the outcome they teach, so
-a changed result fails the run instead of leaving the prose stale.
-The repository validates the whole track offline with:
-
-```bash
-mix sigil_guard.livebook_check
-```
+Follow an Elixir agent from its first tool call to a signed record of
+the result. Many cells pattern match on the expected outcome, so a change
+to the result stops the notebook at the affected example.
 
 ## Choose A Route
 
@@ -138,12 +128,10 @@ system to the host.
 
 ## Dependency Modes
 
-From a repository checkout, setup cells install the local project and reuse
-its `config/config.exs` and `mix.lock`. When a Run in Livebook badge imports a
-single notebook and the checkout is not present, the same setup falls back to
-`{:sigil_guard, "~> 1.0"}` from Hex. This is the distinction recommended by
-Livebook's package-tutorial guidance and keeps local development reproducible
-without breaking the badge path.
+In a checkout, setup cells load the local project with `config/config.exs`
+and `mix.lock`. A badge import loads one file and uses
+`{:sigil_guard, "~> 1.0"}` from Hex instead. Fetching the package may require
+network access.
 
 The optional live AI path is the only chapter that adds a provider library.
 It pins ReqLLM to 1.28.0. Rehearse the live path after changing that pin;
@@ -151,7 +139,10 @@ the normal offline validation never installs it or performs provider requests.
 
 ## Rehearsal Checklist
 
-- Run `mix sigil_guard.livebook_check` from a clean checkout.
+- From a clean checkout, run `MIX_ENV=test mix deps.get --check-locked`,
+  then `MIX_ENV=test mix sigil_guard.livebook_check`. The task runs each
+  notebook with Hex and Rebar offline. It fails if it finds no notebooks
+  or a notebook has no nonblank Elixir cells.
 - Open the exact Git revision you will present and evaluate the talk path once
   from top to bottom.
 - If using live AI, verify the Livebook secret and model access, then keep the
