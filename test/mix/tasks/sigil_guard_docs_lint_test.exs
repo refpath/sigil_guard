@@ -168,6 +168,23 @@ defmodule Mix.Tasks.SigilGuard.DocsLintTest do
       assert finding.check == :dead_url
     end
 
+    test "checks the project under deps but skips its own dependencies" do
+      root =
+        fixture_root(%{
+          "deps/project/docs/guide.md" => "Title\nmarker SP.123 file:///tmp/example\n",
+          "deps/project/deps/other/README.md" => "marker SP.456\n"
+        })
+        |> Path.join("deps/project")
+
+      assert {:error, findings} = DocsLint.lint(root: root, forbidden_terms: ["marker"])
+
+      assert Enum.map(findings, &{&1.path, &1.line, &1.check}) == [
+               {"docs/guide.md", 2, :forbidden_term},
+               {"docs/guide.md", 2, :local_filesystem_link},
+               {"docs/guide.md", 2, :stale_id}
+             ]
+    end
+
     test "reports stale three-digit research and spec ids" do
       root =
         fixture_root(%{

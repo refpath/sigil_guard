@@ -59,7 +59,6 @@ defmodule Mix.Tasks.SigilGuard.DocsLint do
       |> Keyword.get(:root, File.cwd!())
       |> Path.expand()
 
-    files = markdown_files(root)
     task_file = Path.join(root, "docs/tasks/sigil-tasks.md")
     spec_files = Path.wildcard(Path.join(root, "docs/specs/SP.*.md"))
 
@@ -67,11 +66,7 @@ defmodule Mix.Tasks.SigilGuard.DocsLint do
       [
         spec_drift_findings(root, task_file, spec_files),
         cited_test_findings(root, spec_files),
-        pattern_findings(root, files, :forbidden_term, forbidden_terms(opts)),
-        pattern_findings(root, files, :dead_url, dead_urls(opts)),
-        stale_id_findings(root, files),
-        local_filesystem_link_findings(root, files),
-        old_vocabulary_findings(root, public_doc_files(root), old_vocabulary(opts))
+        markdown_findings(root, opts)
       ]
       |> List.flatten()
 
@@ -149,52 +144,50 @@ defmodule Mix.Tasks.SigilGuard.DocsLint do
   defp module_suffixes([]), do: []
   defp module_suffixes([_ | rest] = parts), do: [Enum.join(parts, ".") | module_suffixes(rest)]
 
-  defp pattern_findings(root, files, check, patterns) do
-    for file <- files,
-        {line, line_no} <- lines(file),
+  defp markdown_findings(root, opts) do
+    public = MapSet.new(public_doc_files(root))
+    forbidden = Keyword.get(opts, :forbidden_terms, [])
+    dead = Keyword.get(opts, :dead_urls, [])
+    vocabulary = old_vocabulary(opts)
+
+    for file <- Path.wildcard(Path.join(root, "**/*.md")),
+        path = Path.relative_to(file, root),
+        "deps" not in Path.split(path) do
+      content = lines(file)
+      old = if MapSet.member?(public, file), do: vocabulary, else: []
+
+      [
+        pattern_findings(path, content, :forbidden_term, forbidden),
+        pattern_findings(path, content, :dead_url, dead),
+        stale_id_findings(path, content),
+        local_filesystem_link_findings(path, content),
+        pattern_findings(path, content, :old_vocabulary, old)
+      ]
+    end
+  end
+
+  defp pattern_findings(_, _, _, []), do: []
+
+  defp pattern_findings(path, content, check, patterns) do
+    for {line, line_no} <- content,
         pattern <- patterns,
         String.contains?(line, pattern) do
-      Findings.new(check, Path.relative_to(file, root), line_no, message_for(check))
+      Findings.new(check, path, line_no, message_for(check))
     end
   end
 
-  defp stale_id_findings(root, files) do
-    for file <- files,
-        {line, line_no} <- lines(file),
+  defp stale_id_findings(path, content) do
+    for {line, line_no} <- content,
         [id] <- Regex.scan(~r/\b(?:SP|R)\.\d{3,}\b/, line) do
-      Findings.new(:stale_id, Path.relative_to(file, root), line_no, "stale three-digit id #{id}")
+      Findings.new(:stale_id, path, line_no, "stale three-digit id #{id}")
     end
   end
 
-  defp local_filesystem_link_findings(root, files) do
-    for file <- files,
-        {line, line_no} <- lines(file),
+  defp local_filesystem_link_findings(path, content) do
+    for {line, line_no} <- content,
         Regex.match?(~r/(?:file:\/\/|\/Users\/|\/home\/|[A-Za-z]:\\)/, line) do
-      Findings.new(
-        :local_filesystem_link,
-        Path.relative_to(file, root),
-        line_no,
-        "local filesystem link"
-      )
+      Findings.new(:local_filesystem_link, path, line_no, "local filesystem link")
     end
-  end
-
-  defp old_vocabulary_findings(root, files, patterns) do
-    files
-    |> Enum.reject(&old_vocabulary_exempt?/1)
-    |> then(&pattern_findings(root, &1, :old_vocabulary, patterns))
-  end
-
-  defp old_vocabulary_exempt?(path) do
-    path =~ "/test/fixtures/historical/" or
-      Path.basename(path) in ["MIGRATING-1.0.md", "CHANGELOG.md"]
-  end
-
-  defp markdown_files(root) do
-    root
-    |> Path.join("**/*.md")
-    |> Path.wildcard()
-    |> Enum.reject(&String.contains?(&1, "/deps/"))
   end
 
   defp public_doc_files(root) do
@@ -205,7 +198,7 @@ defmodule Mix.Tasks.SigilGuard.DocsLint do
       Path.join(root, "docs/specs/README.md")
       | Path.wildcard(Path.join(root, "docs/templates/*.md"))
     ]
-    |> Enum.filter(&File.regular?/1)
+    |> Enum.reject(&(Path.basename(&1) in ["MIGRATING-1.0.md", "CHANGELOG.md"]))
   end
 
   defp scan_ids(text, regex) do
@@ -237,9 +230,6 @@ defmodule Mix.Tasks.SigilGuard.DocsLint do
   defp message_for(:dead_url), do: "dead public protocol/registry URL"
   defp message_for(:old_vocabulary), do: "old public wire/config vocabulary"
 
-  defp forbidden_terms(opts), do: Keyword.get(opts, :forbidden_terms, private_forbidden_terms())
-  defp dead_urls(opts), do: Keyword.get(opts, :dead_urls, private_dead_urls())
-
   defp old_vocabulary(opts) do
     Keyword.get(opts, :old_vocabulary, [
       "_sigil",
@@ -250,13 +240,5 @@ defmodule Mix.Tasks.SigilGuard.DocsLint do
       "registry_*",
       "scanner_patterns: :registry"
     ])
-  end
-
-  defp private_forbidden_terms do
-    []
-  end
-
-  defp private_dead_urls do
-    []
   end
 end
