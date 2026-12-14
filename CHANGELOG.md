@@ -7,6 +7,23 @@ marker; notes written below the marker before a release become part of it.
 
 <!-- changelog -->
 
+## [v1.1.1](https://github.com/refpath/sigil_guard/compare/v1.1.0...v1.1.1) (2026-12-14)
+
+
+
+
+### Bug Fixes:
+
+* deps: refresh Decimal, Mint and HPAX for the quality checks by futhr
+
+* livebook: reject empty checks and verify the notebook catalogue by futhr
+
+* docs-lint: scope dependency exclusions to the checkout and reuse Markdown reads by futhr
+
+* build: invalidate only cached tooling dependencies by Tobias Bohwalli
+
+* ci: backport warning fixes for development dependencies by Tobias Bohwalli
+
 ## [v1.1.0](https://github.com/refpath/sigil_guard/compare/v1.0.5...v1.1.0) (2026-11-22)
 
 
