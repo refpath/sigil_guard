@@ -33,15 +33,9 @@ jobs:
           elixir-version: "1.20"
           otp-version: "29"
 
-      - name: Restore deps cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            deps
-            _build
-          key: deps-${{ runner.os }}-${{ steps.beam.outputs.otp-version }}-${{ steps.beam.outputs.elixir-version }}-${{ hashFiles('**/mix.lock') }}
-
-      - name: Install dependencies
+      # The offline Livebooks resolve every lock entry. A restored deps tree can
+      # make Mix skip the fetch that populates the runner's Hex registry.
+      - name: Fetch locked dependencies for the release checks
         run: mix deps.get --check-locked
 
       - name: Verify release identity
