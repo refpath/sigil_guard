@@ -11,6 +11,7 @@ sigil_guard-*.tar
 .cache/
 .vscode/
 /.claude/
+.DS_Store
 priv/plts/
 native/*/target/
 priv/native/
