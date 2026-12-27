@@ -1,0 +1,3 @@
+%{
+  "sequent": {:git, "https://github.com/futhr/sequent.git", "563ee9756cf0877ea298def5e7e55fe14ccaf5dc", [ref: "563ee9756cf0877ea298def5e7e55fe14ccaf5dc"]},
+}

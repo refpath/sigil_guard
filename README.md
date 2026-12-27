@@ -407,6 +407,10 @@ digest the audit chain stores, and without a key they are `redacted-v1`.
 
 ## Development
 
+Run `mix verify` to check how [SigilGuard combines verdicts and risk
+signals](verification/README.md). Sequent checks the same Elixir functions
+that the policy calls.
+
 ```bash
 mix setup            # install dependencies
 mix test             # run tests

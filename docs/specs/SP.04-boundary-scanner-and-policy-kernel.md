@@ -6,7 +6,7 @@ sigil_guard:
   status: implemented
   priority: critical
   created: "2026-07-01"
-  updated: "2026-11-20"
+  updated: "2026-12-28"
   tags:
     ["scanner", "policy", "boundary", "lifecycle", "output-contracts",
      "sandbox", "hooks", "streaming", "v3"]
@@ -1056,6 +1056,7 @@ SP.01's profile-wide taxonomy applies by reference (`:invalid_context`,
 | legacy filenames | `LoadTest` | Each of the four legacy names yields `:legacy_policy_filename` naming its replacement, even with a new-name file present. |
 | hook matrix | `HooksTest` | Timeout/crash/invalid-result block on a blockable phase (`:tool_request`) and log-and-continue on a notification-only phase (`:session_start`). |
 | adaptive nil path | `AdaptiveDetectorTest`, `BoundaryPolicyTest` | Decisions byte-identical with detector unset; detector errors change nothing. |
+| decision order | `mix verify` | Compare all 25 verdict pairs and 16 optional-level pairs against independent precedence rules. An absent signal leaves the other level unchanged. |
 | verdict mutation | `VerdictTest` + Muex | Every compilable unoptimized mutation of the closed verdict set and strongest-wins order is killed; threshold 100%. |
 | hit shape and sets | `Scanner.PipelineTest`, `QuarantineTest` | `scan/1`/`scan_and_redact/1` shapes unchanged; additive fields typed; the seven indicators split into sets and are bundle-overridable. |
 | holdback properties | `Runtime.StreamTest` | Exhaustive split offsets, UTF-8/grapheme splits, and the curated vector file leak nothing. |

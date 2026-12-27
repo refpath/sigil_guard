@@ -5,7 +5,39 @@ defmodule SigilGuard.MixProject do
   @source_url "https://github.com/refpath/sigil_guard"
 
   @spec project() :: keyword()
-  def project do
+  def project, do: project(Mix.env())
+
+  defp project(:verify) do
+    claims = "bd60e5284a76f4c73ff3c2ac39d71b3f044dd54d86df0cc2fa3501c039d814be"
+
+    [
+      app: :sigil_guard_verification,
+      version: "0.1.0",
+      elixir: "~> 1.20",
+      config_path: "verification/config.exs",
+      lockfile: "verification/mix.lock",
+      deps_path: "verification/deps",
+      elixirc_paths: [
+        "verification/lib",
+        "lib/sigil_guard/level.ex",
+        "lib/sigil_guard/verdict.ex"
+      ],
+      aliases: [
+        verify: [
+          "deps.get --check-locked",
+          "compile --warnings-as-errors",
+          "sequent.setup",
+          "sequent --all --strict --jobs 1 --expect-claims #{claims}"
+        ]
+      ],
+      deps: [
+        {:sequent,
+         github: "futhr/sequent", ref: "563ee9756cf0877ea298def5e7e55fe14ccaf5dc", runtime: false}
+      ]
+    ]
+  end
+
+  defp project(_) do
     [
       app: :sigil_guard,
       version: @version,
@@ -37,6 +69,7 @@ defmodule SigilGuard.MixProject do
   def cli do
     [
       preferred_envs: [
+        verify: :verify,
         coveralls: :test,
         "coveralls.detail": :test,
         "coveralls.html": :test,
