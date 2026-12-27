@@ -1051,8 +1051,10 @@ defmodule SigilGuard.ToolGateway do
     }
   end
 
+  # An unknown required level has no rank, so nothing is sufficient for it.
   defp isolation_sufficient?(received, required) do
-    isolation_rank(received) >= isolation_rank(required)
+    required_rank = isolation_rank(required)
+    required_rank > 0 and isolation_rank(received) >= required_rank
   end
 
   defp isolation_rank("container"), do: 1

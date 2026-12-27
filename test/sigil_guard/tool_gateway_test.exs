@@ -629,6 +629,22 @@ defmodule SigilGuard.ToolGatewayTest do
       assert decision.verdict == :allowed
     end
 
+    test "blocks a manifest struct whose required isolation is unknown" do
+      {:ok, capability} = SigilGuard.CapabilityManifest.new(manifest())
+      sandbox = %{"required" => true, "min_isolation" => "microvm"}
+
+      for level <- [nil, "container", "remote_attested"] do
+        decision =
+          ToolGateway.guard_request(request(), high_context(level),
+            manifests: %{"repo_file_write" => %{capability | sandbox: sandbox}},
+            require_manifest: true
+          )
+
+        assert decision.verdict == :blocked
+        assert decision.audit_metadata.deny_reason == :sandbox_required
+      end
+    end
+
     test "blocks insufficient sandbox isolation" do
       decision =
         ToolGateway.guard_request(request(), high_context("container"),
