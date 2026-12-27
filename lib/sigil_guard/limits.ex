@@ -23,7 +23,8 @@ defmodule SigilGuard.Limits do
     end
   end
 
-  defp visit(_, bytes, nodes, depth) when bytes < 0 or nodes <= 0 or depth < 0, do: :error
+  defp visit(_, bytes, nodes, _) when bytes < 0 or nodes <= 0, do: :error
+  defp visit(value, _, _, 0) when is_map(value) or is_list(value), do: :error
 
   defp visit(value, bytes, nodes, _) when is_binary(value) do
     if byte_size(value) <= bytes, do: {:ok, bytes - byte_size(value), nodes - 1}, else: :error

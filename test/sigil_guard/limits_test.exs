@@ -19,6 +19,17 @@ defmodule SigilGuard.LimitsTest do
     assert_raise ArgumentError, fn -> SigilGuard.Scanner.scan("too large", max_input_bytes: 2) end
   end
 
+  test "an empty innermost container counts as a level" do
+    for {empty, wrap} <- [{[], &[&1]}, {%{}, &%{"a" => &1}}] do
+      nested = fn levels -> Enum.reduce(2..levels//1, empty, fn _, inner -> wrap.(inner) end) end
+
+      assert :ok = Limits.check(nested.(1), max_input_depth: 1)
+      assert {:error, :invalid_payload} = Limits.check(nested.(2), max_input_depth: 1)
+      assert :ok = Limits.check(nested.(64))
+      assert {:error, :invalid_payload} = Limits.check(nested.(65))
+    end
+  end
+
   test "oversized and improper signature arrays fail before crypto" do
     alias SigilGuard.Attestation.Envelope
     {:ok, envelope} = Envelope.sign("payload", SigilGuard.TestSigner)
