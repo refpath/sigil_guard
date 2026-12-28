@@ -31,9 +31,12 @@ defmodule SigilGuard.Verdict do
   @doc "Compare two verdicts by strictness."
   @spec compare(t(), t()) :: :lt | :eq | :gt
   def compare(a, b) do
+    left = rank(a)
+    right = rank(b)
+
     cond do
-      rank(a) < rank(b) -> :lt
-      rank(a) > rank(b) -> :gt
+      left < right -> :lt
+      left > right -> :gt
       true -> :eq
     end
   end

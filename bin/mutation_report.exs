@@ -1,6 +1,6 @@
 defmodule SigilGuard.MutationReport do
   @moduledoc false
-  @source_hash "11a0e0e2e55168434933b521083033432f0c4dc3a7152dd666a451280734db4d"
+  @source_hash "3bb8ff0d29aac06638adf18789508ac4a1a249e302b3b47c0c4c256779626593"
   @equivalents [
     {"%{allow: 0, redact: 1, confirm: 2, quarantine: 3, block: 4}",
      "%{redact: 1, allow: 0, confirm: 2, quarantine: 3, block: 4}"},
