@@ -2,7 +2,8 @@ name: Security and performance measurements
 
 on:
   schedule:
-    - cron: "17 4 * * 1"
+    # Fridays, so that the results are in for the weekend.
+    - cron: "17 4 * * 5"
   workflow_dispatch:
     inputs:
       head:
