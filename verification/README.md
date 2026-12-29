@@ -14,6 +14,19 @@ give the expected result for all 16 pairs. A missing signal leaves its
 partner unchanged. These checks cover how signals combine. They do not
 establish which rules the host selected or enforced.
 
+## Which calls are safe?
+
+`Level.compare/2` accepts `:low`, `:medium` and `:high`. An earlier spec allowed
+any atom, even though comparing `:ok` with `:high` raises a `KeyError`.
+`Level.max/2` also accepts `nil` for a missing signal. Use `Level.clamp/1` at
+a boundary that treats an unrecognized value as low.
+
+[The contract check](check_types.exs) starts from every exported function
+in both modules. For each one it requires a proof that legal arguments
+cannot raise and that every return value has the declared type. This
+checks the return type used by the leading-block law. Removing a spec
+fails the check, as does leaving a proof conditional.
+
 ## Run the check
 
 From the repository root run `mix verify`. The `:verify` environment in

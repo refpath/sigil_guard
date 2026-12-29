@@ -3494,6 +3494,10 @@ traced every line no test executed.
 
 ## Package verification maintenance
 
+- [x] Limit risk and trust comparisons to the three supported levels
+      (SP.04, SP.10). Check each public function in `Level` and `Verdict`
+      against its spec before running the precedence laws.
+
 - [x] Verify production archive and consumer isolation from all four inherited
       Mix path variables with the sentinel regression and canonical gate.
 

@@ -5,10 +5,32 @@ defmodule SigilGuard.MixProject do
   @source_url "https://github.com/refpath/sigil_guard"
 
   @spec project() :: keyword()
-  def project, do: project(Mix.env())
+  def project do
+    if Mix.env() == :verify do
+      verification_project()
+    else
+      [
+        app: :sigil_guard,
+        version: @version,
+        elixir: "~> 1.18",
+        start_permanent: Mix.env() == :prod,
+        deps: deps(),
+        elixirc_paths: elixirc_paths(Mix.env()),
+        description: description(),
+        package: package(),
+        source_url: @source_url,
+        homepage_url: @source_url,
+        docs: docs(),
+        dialyzer: dialyzer(),
+        test_coverage: [tool: ExCoveralls],
+        aliases: aliases(),
+        name: "SigilGuard"
+      ]
+    end
+  end
 
-  defp project(:verify) do
-    claims = "bd60e5284a76f4c73ff3c2ac39d71b3f044dd54d86df0cc2fa3501c039d814be"
+  defp verification_project do
+    claims = "a8b4894fd95d138752c9e2395d2cb3814d4ce981ebdf52f06543fc2efa91721a"
 
     [
       app: :sigil_guard_verification,
@@ -27,33 +49,14 @@ defmodule SigilGuard.MixProject do
           "deps.get --check-locked",
           "compile --warnings-as-errors",
           "sequent.setup",
+          "run --no-start verification/check_types.exs",
           "sequent --all --strict --jobs 1 --expect-claims #{claims}"
         ]
       ],
       deps: [
         {:sequent,
-         github: "futhr/sequent", ref: "563ee9756cf0877ea298def5e7e55fe14ccaf5dc", runtime: false}
+         github: "futhr/sequent", ref: "2d22f817ed63a9c7828baf3f1086114c3fbfdb1a", runtime: false}
       ]
-    ]
-  end
-
-  defp project(_) do
-    [
-      app: :sigil_guard,
-      version: @version,
-      elixir: "~> 1.18",
-      start_permanent: Mix.env() == :prod,
-      deps: deps(),
-      elixirc_paths: elixirc_paths(Mix.env()),
-      description: description(),
-      package: package(),
-      source_url: @source_url,
-      homepage_url: @source_url,
-      docs: docs(),
-      dialyzer: dialyzer(),
-      test_coverage: [tool: ExCoveralls],
-      aliases: aliases(),
-      name: "SigilGuard"
     ]
   end
 

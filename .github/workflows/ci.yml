@@ -19,6 +19,8 @@ env:
 jobs:
   verification:
     name: Verdict and signal precedence
+    env:
+      MIX_ENV: verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -31,7 +33,7 @@ jobs:
         with:
           elixir-version: "1.20.5"
           otp-version: "29.1.2"
-      - run: mix format --check-formatted config.exs 'lib/*.ex'
+      - run: mix format --check-formatted '*.exs' 'lib/*.ex'
         working-directory: verification
       - run: mix verify
 

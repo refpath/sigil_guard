@@ -9,8 +9,11 @@ defmodule SigilGuard.Level do
 
   @rank %{low: 0, medium: 1, high: 2}
 
+  @typedoc "A validated risk or trust level, ordered from low to high."
+  @type t :: :low | :medium | :high
+
   @doc false
-  @spec compare(atom(), atom()) :: :lt | :eq | :gt
+  @spec compare(t(), t()) :: :lt | :eq | :gt
   def compare(a, b) do
     rank_a = Map.fetch!(@rank, a)
     rank_b = Map.fetch!(@rank, b)
@@ -25,18 +28,18 @@ defmodule SigilGuard.Level do
   # The higher of two levels, where nil means no signal. On a tie the first
   # argument wins.
   @doc false
-  @spec max(atom() | nil, atom() | nil) :: atom() | nil
+  @spec max(t() | nil, t() | nil) :: t() | nil
   def max(level, nil), do: level
   def max(nil, other), do: other
   def max(level, other), do: if(compare(other, level) == :gt, do: other, else: level)
 
   @doc false
-  @spec strongest([atom()]) :: atom() | nil
+  @spec strongest([t()]) :: t() | nil
   def strongest(levels), do: Enum.reduce(levels, nil, &max(&2, &1))
 
   # A value outside the scale counts as the weakest level.
   @doc false
-  @spec clamp(term()) :: :low | :medium | :high
+  @spec clamp(term()) :: t()
   def clamp(level) when is_map_key(@rank, level), do: level
   def clamp(_), do: :low
 end
