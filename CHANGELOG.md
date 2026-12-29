@@ -7,6 +7,25 @@ marker; notes written below the marker before a release become part of it.
 
 <!-- changelog -->
 
+## [v1.1.2](https://github.com/refpath/sigil_guard/compare/v1.1.1...v1.1.2) (2026-12-29)
+
+
+
+
+### Bug Fixes:
+
+* verification: check the supported level and verdict types by Tobias Bohwalli
+
+* ci: update Plug for the Hex advisory gate by Tobias Bohwalli
+
+* gateway: block manifests with an unknown isolation level by Tobias Bohwalli
+
+* limits: count an empty innermost container as a level by Tobias Bohwalli
+
+### Performance Improvements:
+
+* verdict: look up each rank once per comparison by Tobias Bohwalli
+
 ## [v1.1.1](https://github.com/refpath/sigil_guard/compare/v1.1.0...v1.1.1) (2026-12-14)
 
 
