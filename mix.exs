@@ -54,8 +54,7 @@ defmodule SigilGuard.MixProject do
         ]
       ],
       deps: [
-        {:sequent,
-         github: "futhr/sequent", ref: "2d22f817ed63a9c7828baf3f1086114c3fbfdb1a", runtime: false}
+        {:sequent, "0.1.0-dev.1", runtime: false}
       ]
     ]
   end
