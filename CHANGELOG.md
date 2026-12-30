@@ -7,6 +7,15 @@ marker; notes written below the marker before a release become part of it.
 
 <!-- changelog -->
 
+## [v1.1.3](https://github.com/refpath/sigil_guard/compare/v1.1.2...v1.1.3) (2026-12-30)
+
+
+
+
+### Bug Fixes:
+
+* verification: pin Sequent to the 0.1.0-dev.1 release on Hex by Tobias Bohwalli
+
 ## [v1.1.2](https://github.com/refpath/sigil_guard/compare/v1.1.1...v1.1.2) (2026-12-29)
 
 
