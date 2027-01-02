@@ -41,7 +41,11 @@ expiry to one canonical digest. In a real host it belongs in reviewed trust
 configuration; it should not be accepted merely because the tool server sent
 it during discovery.
 
+The examples use a fixed clock within the manifest’s validity period.
+A running host supplies its current time.
+
 ```elixir
+now = ~U[2026-08-19 10:00:00.000Z]
 manifest = %{
   "allowed_sink_zones" => ["semi_trusted", "trusted"],
   "allowed_source_zones" => ["semi_trusted", "trusted"],
@@ -95,7 +99,7 @@ not sign different byte encodings of the same JSON-shaped value.
   })
 
 true = canonical =~ ~s("manifest_digest")
-canonical
+%{canonical_json: canonical}
 ```
 
 ## Ask The Gateway
@@ -131,7 +135,7 @@ allowed =
   SigilGuard.ToolGateway.guard_request(request, context,
     manifests: %{capability.name => capability},
     require_manifest: true,
-    now: ~U[2026-08-19 10:00:00.000Z]
+    now: now
   )
 
 :allowed = allowed.verdict
@@ -153,7 +157,8 @@ drifted_manifest = Map.put(manifest, "network_access", "outbound")
 drifted =
   SigilGuard.ToolGateway.guard_request(request, context,
     manifests: %{capability.name => {manifest, drifted_manifest}},
-    require_manifest: true
+    require_manifest: true,
+    now: now
   )
 
 :blocked = drifted.verdict
@@ -179,6 +184,7 @@ confirmation_request =
   put_in(request, ["params", "arguments", "apiKey"], "reference-to-host-secret")
 
 confirmation_opts = [
+  now: now,
   manifests: %{capability.name => suspicious_manifest},
   require_manifest: true
 ]
@@ -204,7 +210,6 @@ a rotated key from their own secret system.
 alias SigilGuard.{Attestation, ReplayStore, ToolGateway}
 
 ReplayStore.clear()
-now = ~U[2026-08-19 10:00:00.000Z]
 confirmation_key = :crypto.hash(:sha256, "livebook-confirmation-demo-only")
 
 {:ok, token} =
@@ -223,7 +228,7 @@ approved_request = Attestation.attach_confirmation(confirmation_request, token)
 
 approved =
   ToolGateway.guard_request(approved_request, context,
-    confirmation_opts ++ [confirmation_key: confirmation_key, now: now]
+    confirmation_opts ++ [confirmation_key: confirmation_key]
   )
 
 :allowed = approved.verdict
@@ -238,7 +243,7 @@ approved =
 ```elixir
 replay =
   ToolGateway.guard_request(approved_request, context,
-    confirmation_opts ++ [confirmation_key: confirmation_key, now: now]
+    confirmation_opts ++ [confirmation_key: confirmation_key]
   )
 
 :blocked = replay.verdict
@@ -258,8 +263,7 @@ changed_after_approval =
 
 changed =
   ToolGateway.guard_request(changed_after_approval, context,
-    confirmation_opts ++
-      [confirmation_key: confirmation_key, consume_confirmation: false, now: now]
+    confirmation_opts ++ [confirmation_key: confirmation_key, consume_confirmation: false]
   )
 
 :blocked = changed.verdict
